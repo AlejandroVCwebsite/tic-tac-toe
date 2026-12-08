@@ -1,2 +1,5 @@
 const gameBoard = document.querySelector("#gameboar")
-const.jod(gameborde)
+const infoDisplay = document.querySelector("#info")
+const startCells = ["", "", "","", "", "","", "", ""]
+
+infoDisplay.textContent = "circle gose first"
