@@ -11,7 +11,7 @@ function createBoard() {
     gameBoard.append(cellElement)
   })
 }
-createBpard()
+createBoard()
 
 
 
