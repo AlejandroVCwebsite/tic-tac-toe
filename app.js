@@ -1,4 +1,4 @@
-const gameBoard = document.querySelector("#gameboar")
+const gameBoard = document.querySelector("#gameboard")
 const infoDisplay = document.querySelector("#info")
 const startCells = ["", "", "","", "", "","", "", ""]
 
