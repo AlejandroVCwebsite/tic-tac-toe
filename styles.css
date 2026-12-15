@@ -1,102 +1,152 @@
-
 body {
     margin: 0;
-    padding: 0;
+    padding: 20px;
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    align-items: center;
+    min-height: 100vh;
     font-family: Arial, sans-serif;
+    background-color: #f2f2f2;
 }
+
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+#info {
+    font-size: 20px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* Grid containing all nine boards */
 
 #gameboard {
-    width: 300px;
-    height: 300px;
-    display: flex;
-    flex-wrap: wrap;
-    background-color: black;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    width: min(90vw, 750px);
 }
 
-.square {
-    width: 100px;
-    height: 100px;
-    background-color: white;
-    border: 2px solid black;
-    box-sizing: border-box;
-    display: flex;
-    font-size: 70px;
-    cursor: pointer;
+/* Individual Tic Tac Toe boards */
+
+.small-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    aspect-ratio: 1 / 1;
+    background-color: black;
+    border: 3px solid black;
+    gap: 2px;
 }
+
+/* Individual squares */
+
 .square {
-  width: 100px;
-  height: 100px;
-  background-color: white;
-  border: solid 2px black;
-  box-sizing: border-box;
-  display: flex;
-  ustify-content: center;
-  align-items: center;
-}
-.cuadrado {
-    width: 100px;
-    height: 100px;
     background-color: white;
-    border: 2px solid black;
-    box-sizing: border-box;
     display: flex;
-    font-size: 70px;
-    cursor: pointer;
-    ustify-content: center;
+    justify-content: center;
     align-items: center;
+    cursor: pointer;
+    min-width: 0;
+    min-height: 0;
 }
-.cuadrado {
-  width: 100px;
-  height: 100px;
-  background-color: white;
-  border: solid 2px black;
-  box-sizing: border-box;
-  display: flex;
-}
+
+/* Circle */
+
 .circle {
-  height: 90px;
-  width: 90px;
-  border-radius: 50%;
-  border: 15px solid blue;
-  box-sizing: border-box;
+    width: 65%;
+    height: 65%;
+    border-radius: 50%;
+    border: 6px solid blue;
+    box-sizing: border-box;
 }
+
+/* Cross */
 
 .cross {
-  height: 90px;
-  width: 90px;
-  position: relative;
-  transform: rotate(45deg);
+    width: 65%;
+    height: 65%;
+    position: relative;
+    transform: rotate(45deg);
 }
 
-.cross:before, .cross:after {
-  content: "";
-  position: absolute;
-  background-color: red;
+.cross::before,
+.cross::after {
+    content: "";
+    position: absolute;
+    background-color: red;
 }
 
-.cross:before {
-  left: 50%;
-  width: 30%;
-  height: 100%;
-  margin-left: -15%;
+.cross::before {
+    left: 50%;
+    width: 25%;
+    height: 100%;
+    transform: translateX(-50%);
 }
 
-.cross:after {
-  top: 50%;
-  height: 30%;
-  width: 100%;
-  margin-top: -15%;
+.cross::after {
+    top: 50%;
+    height: 25%;
+    width: 100%;
+    transform: translateY(-50%);
 }
-#info {
-    font-size: 22px;
-    margin: 20px;
+
+/* Status underneath each board */
+
+.board-status {
+    text-align: center;
+    font-size: 14px;
+    margin: 5px 0 0;
+    font-weight: bold;
 }
+
+.board-container {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Restart button */
 
 #restart {
-    padding: 10px 25px;
+    margin-top: 25px;
+    padding: 12px 25px;
     font-size: 18px;
     cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    background-color: #333;
+    color: white;
+}
+
+#restart:hover {
+    background-color: #555;
+}
+
+/* Smaller screens */
+
+@media (max-width: 500px) {
+
+    #gameboard {
+        gap: 8px;
+        width: 95vw;
+    }
+
+    .small-board {
+        border-width: 2px;
+        gap: 1px;
+    }
+
+    .circle {
+        border-width: 3px;
+    }
+
+    .board-status {
+        font-size: 11px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
 }
