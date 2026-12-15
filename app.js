@@ -3,7 +3,15 @@ const gameBoard = document.querySelector("#gameboard");
 const infoDisplay = document.querySelector("#info");
 const restartButton = document.querySelector("#restart");
 
-const startCells = ["", "", "", "", "", "", "", "", "",];
+const startCells = ["", "", "", "", "", "", "", "", "",
+                   "", "", "", "", "", "", "", "", "",
+                   "", "", "", "", "", "", "", "", "",
+                   "", "", "", "", "", "", "", "", "",
+                   "", "", "", "", "", "", "", "", "",
+                   "", "", "", "", "", "", "", "", "",
+                   "", "", "", "", "", "", "", "", "",
+                   "", "", "", "", "", "", "", "", "",
+                   "", "", "", "", "", "", "", "", "",];
 
 let go = "circle";
 let gameOver = false;
