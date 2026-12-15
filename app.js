@@ -1,202 +1,193 @@
-
 const gameBoard = document.querySelector("#gameboard");
 const infoDisplay = document.querySelector("#info");
 const restartButton = document.querySelector("#restart");
 
-const startCells = ["", "", "", "", "", "", "", "", "",];
-let go = "circle";
-let gameOver = false;
+const numberOfBoards = 9;
 
-infoDisplay.textContent = "Circle goes first!";
+let boards = [];
 
-function createBoard() {
-    gameBoard.innerHTML = "";
+// Winning combinations
 
-    startCells.forEach((cell, index) => {
-        const cellElement = document.createElement("div");
+const winningCombos = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6]
+];
 
-        cellElement.classList.add("square");
-        cellElement.id = index;
-
-        cellElement.addEventListener("click", addGo);
-
-        gameBoard.append(cellElement);
-    });
-    
-    const startStems = ["", "", "", "", "", "", "", "", "",];
-
-let go = "circle";
-let gameOver = false;
-
-infoDisplay.textContent = "Circle goes first!";
+// Create all nine boards
 
 function createBoard() {
+
     gameBoard.innerHTML = "";
+    boards = [];
 
-    startStems.forEach((stem, index) => {
-        const stemElement = document.createElement("div");
+    for (let i = 0; i < numberOfBoards; i++) {
 
-        stemElement.classList.add("cuadrado");
-        stemElement.id = index;
+        const boardContainer = document.createElement("div");
+        boardContainer.classList.add("board-container");
 
-        stemElement.addEventListener("click", addGo);
+        const smallBoard = document.createElement("div");
+        smallBoard.classList.add("small-board");
 
-        gameBoard.append(stemElement);
-    
-    });
+        const status = document.createElement("p");
+        status.classList.add("board-status");
+
+        status.textContent = "Circle's turn!";
+
+        const boardData = {
+            squares: [],
+            turn: "circle",
+            gameOver: false,
+            status: status
+        };
+
+        // Create nine squares inside each board
+
+        for (let j = 0; j < 9; j++) {
+
+            const square = document.createElement("div");
+
+            square.classList.add("square");
+
+            square.addEventListener("click", function() {
+                addGo(square, boardData);
+            });
+
+            smallBoard.appendChild(square);
+
+            boardData.squares.push(square);
+        }
+
+        boardContainer.appendChild(smallBoard);
+        boardContainer.appendChild(status);
+
+        gameBoard.appendChild(boardContainer);
+
+        boards.push(boardData);
+    }
+
+    infoDisplay.textContent = "Circle goes first on every board!";
 }
 
-createBoard();
+// Add Circle or Cross
 
-function addGo(e) {
-    const goDisplay = document.createElement("div");
+function addGo(square, boardData) {
 
-    if (gameOver || e.currentTarget.innerHTML !== "") {
+    if (boardData.gameOver || square.innerHTML !== "") {
         return;
     }
 
-    goDisplay.classList.add(go);
-
-    e.currentTarget.append(goDisplay);
-
-    go = go === "circle" ? "cross" : "circle";
-
-    infoDisplay.textContent =
-        go === "circle" ? "Circle's turn!" : "Cross's turn!";
-
-    checkScore();
-}
-
-function checkScore() {
-    const allSquares = document.querySelectorAll(".square");
-
-    const winningCombos = [
-        [0, 1, 2],
-        [3, 4, 5],
-        [6, 7, 8],
-        [0, 3, 6],
-        [1, 4, 7],
-        [2, 5, 8],
-        [0, 4, 8],
-        [2, 4, 6]
-    ];
-
-    winningCombos.forEach(array => {
-        const circleWins = array.every(index =>
-            allSquares[index].firstChild?.classList.contains("circle")
-        );
-
-        const crossWins = array.every(index =>
-            allSquares[index].firstChild?.classList.contains("cross")
-        );
-
-        if (circleWins || crossWins) {
-            gameOver = true;
-
-            infoDisplay.textContent = circleWins
-                ? "Circle wins! 🎉"
-                : "Cross wins! 🎉";
-        }
-    });
-
-    if (!gameOver) {
-        const allFilled = [...allSquares].every(square =>
-            square.innerHTML !== ""
-        );
-
-        if (allFilled) {
-            gameOver = true;
-            infoDisplay.textContent = "It's a draw!";
-        }
-    }
-}
-
-restartButton.addEventListener("click", restartGame);
-
-function restartGame() {
-    startCells.fill("");
-
-    go = "circle";
-    gameOver = false;
-
-    infoDisplay.textContent = "Circle goes first!";
-
-    createBoard();
-}
-createBoard();
-
-function addGo(e) {
     const goDisplay = document.createElement("div");
 
-    if (gameOver || e.currentTarget.innerHTML !== "") {
+    goDisplay.classList.add(boardData.turn);
+
+    square.appendChild(goDisplay);
+
+    // Check for a winner before changing turns
+
+    if (checkScore(boardData)) {
         return;
     }
 
-    goDisplay.classList.add(go);
+    // Change player
 
-    e.currentTarget.append(goDisplay);
+    boardData.turn =
+        boardData.turn === "circle" ? "cross" : "circle";
 
-    go = go === "circle" ? "cross" : "circle";
+    boardData.status.textContent =
+        boardData.turn === "circle"
+            ? "Circle's turn!"
+            : "Cross's turn!";
 
-    infoDisplay.textContent =
-        go === "circle" ? "Circle's turn!" : "Cross's turn!";
-
-    checkScore();
+    updateOverallInfo();
 }
 
-function checkScore() {
-    const allCuadrados= document.querySelectorAll(".cuadrado");
+// Check for a winner or draw
 
-    const winningCombos = [
-        [0, 1, 2],
-        [3, 4, 5],
-        [6, 7, 8],
-        [0, 3, 6],
-        [1, 4, 7],
-        [2, 5, 8],
-        [0, 4, 8],
-        [2, 4, 6]
-    ];
+function checkScore(boardData) {
 
-    winningCombos.forEach(array => {
-        const circleWins = array.every(index =>
-            allCuadrados[index].firstChild?.classList.contains("circle")
+    for (const combo of winningCombos) {
+
+        const circleWins = combo.every(index =>
+            boardData.squares[index]
+                .firstChild?.classList.contains("circle")
         );
 
-        const crossWins = array.every(index =>
-            allCuadrados[index].firstChild?.classList.contains("cross")
+        const crossWins = combo.every(index =>
+            boardData.squares[index]
+                .firstChild?.classList.contains("cross")
         );
 
         if (circleWins || crossWins) {
-            gameOver = true;
 
-            infoDisplay.textContent = circleWins
+            boardData.gameOver = true;
+
+            boardData.status.textContent = circleWins
                 ? "Circle wins! 🎉"
                 : "Cross wins! 🎉";
-        }
-    });
 
-    if (!gameOver) {
-        const allFilled = [...allCuadrados].every(cuadrado =>
-            cuadrado.innerHTML !== ""
-        );
+            updateOverallInfo();
 
-        if (allFilled) {
-            gameOver = true;
-            infoDisplay.textContent = "It's a draw!";
+            return true;
         }
+    }
+
+    // Check for a draw
+
+    const allFilled = boardData.squares.every(square =>
+        square.innerHTML !== ""
+    );
+
+    if (allFilled) {
+
+        boardData.gameOver = true;
+
+        boardData.status.textContent = "It's a draw!";
+
+        updateOverallInfo();
+
+        return true;
+    }
+
+    return false;
+}
+
+// Update the overall game information
+
+function updateOverallInfo() {
+
+    const finishedBoards = boards.filter(board =>
+        board.gameOver
+    ).length;
+
+    if (finishedBoards === 9) {
+
+        infoDisplay.textContent = "All nine games are finished! 🎉";
+
+    } else {
+
+        infoDisplay.textContent =
+            `${finishedBoards} of 9 boards finished.`;
     }
 }
 
-restartButton.addEventListener("click", restartGame);
+// Restart all nine games
 
 function restartGame() {
-    startStem.fill("");
-
-    go = "circle";
-    gameOver = false;
-
-    infoDisplay.textContent = "Circle goes first!";
 
     createBoard();
+
 }
+
+// Restart button
+
+restartButton.addEventListener("click", restartGame);
+
+// Start the game
+
+createBoard();
