@@ -3,16 +3,7 @@ const gameBoard = document.querySelector("#gameboard");
 const infoDisplay = document.querySelector("#info");
 const restartButton = document.querySelector("#restart");
 
-const startCells = ["", "", "", "", "", "", "", "", ""
-                   "", "", "", "", "", "", "", "", ""
-                   "", "", "", "", "", "", "", "", ""
-                   "", "", "", "", "", "", "", "", ""
-                   "", "", "", "", "", "", "", "", ""
-                   "", "", "", "", "", "", "", "", ""
-                   "", "", "", "", "", "", "", "", ""
-                   "", "", "", "", "", "", "", "", ""
-                   "", "", "", "", "", "", "", "", "",];
-
+const startCells = ["", "", "", "", "", "", "", "", "",];
 let go = "circle";
 let gameOver = false;
 
@@ -30,6 +21,28 @@ function createBoard() {
         cellElement.addEventListener("click", addGo);
 
         gameBoard.append(cellElement);
+    });
+    
+    const startStems = ["", "", "", "", "", "", "", "", "",];
+
+let go = "circle";
+let gameOver = false;
+
+infoDisplay.textContent = "Circle goes first!";
+
+function createBoard() {
+    gameBoard.innerHTML = "";
+
+    startStems.forEach((stem, index) => {
+        const stemElement = document.createElement("div");
+
+        stemElement.classList.add("cuadrado");
+        stemElement.id = index;
+
+        stemElement.addEventListener("click", addGo);
+
+        gameBoard.append(stemElement);
+    
     });
 }
 
