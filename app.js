@@ -1,12 +1,7 @@
+
 const gameBoard = document.querySelector("#gameboard");
 const infoDisplay = document.querySelector("#info");
 const restartButton = document.querySelector("#restart");
-
-const numberOfBoards = 9;
-
-let boards = [];
-
-// Winning combinations
 
 const winningCombos = [
     [0, 1, 2],
@@ -19,34 +14,37 @@ const winningCombos = [
     [2, 4, 6]
 ];
 
-// Create all nine boards
+let boards = [];
+let currentPlayer = "circle";
+let activeBoard = null;
+let gameOver = false;
+
+
+// CREATE ALL NINE BOARDS
 
 function createBoard() {
 
     gameBoard.innerHTML = "";
     boards = [];
 
-    for (let i = 0; i < numberOfBoards; i++) {
+    currentPlayer = "circle";
+    activeBoard = null;
+    gameOver = false;
 
-        const boardContainer = document.createElement("div");
-        boardContainer.classList.add("board-container");
+    for (let i = 0; i < 9; i++) {
 
         const smallBoard = document.createElement("div");
+
         smallBoard.classList.add("small-board");
 
-        const status = document.createElement("p");
-        status.classList.add("board-status");
-
-        status.textContent = "Circle's turn!";
-
         const boardData = {
+            element: smallBoard,
             squares: [],
-            turn: "circle",
-            gameOver: false,
-            status: status
+            winner: null,
+            isDraw: false
         };
 
-        // Create nine squares inside each board
+        // Create nine squares inside each small board
 
         for (let j = 0; j < 9; j++) {
 
@@ -54,8 +52,8 @@ function createBoard() {
 
             square.classList.add("square");
 
-            square.addEventListener("click", function() {
-                addGo(square, boardData);
+            square.addEventListener("click", () => {
+                addGo(i, j);
             });
 
             smallBoard.appendChild(square);
@@ -63,120 +61,230 @@ function createBoard() {
             boardData.squares.push(square);
         }
 
-        boardContainer.appendChild(smallBoard);
-        boardContainer.appendChild(status);
-
-        gameBoard.appendChild(boardContainer);
+        gameBoard.appendChild(smallBoard);
 
         boards.push(boardData);
     }
 
-    infoDisplay.textContent = "Circle goes first on every board!";
+    updateBoardHighlights();
+    updateInfo();
 }
 
-// Add Circle or Cross
 
-function addGo(square, boardData) {
+// PLAY A MOVE
 
-    if (boardData.gameOver || square.innerHTML !== "") {
+function addGo(boardIndex, squareIndex) {
+
+    if (gameOver) return;
+
+    const board = boards[boardIndex];
+
+    // Cannot play in a completed board
+
+    if (board.winner || board.isDraw) return;
+
+    // Must play in the highlighted board
+
+    if (activeBoard !== null && boardIndex !== activeBoard) {
         return;
     }
+
+    const square = board.squares[squareIndex];
+
+    // Cannot play in an occupied square
+
+    if (square.innerHTML !== "") return;
+
+    // Place Circle or Cross
 
     const goDisplay = document.createElement("div");
 
-    goDisplay.classList.add(boardData.turn);
+    goDisplay.classList.add(currentPlayer);
 
     square.appendChild(goDisplay);
 
-    // Check for a winner before changing turns
+    // Check whether the small board has been won
 
-    if (checkScore(boardData)) {
+    checkSmallBoard(board);
+
+    // Check whether the entire game has been won
+
+    if (checkUltimateWinner()) {
+
+        gameOver = true;
+
+        infoDisplay.textContent =
+            currentPlayer === "circle"
+                ? "Circle wins Ultimate Tic Tac Toe! 🎉"
+                : "Cross wins Ultimate Tic Tac Toe! 🎉";
+
+        updateBoardHighlights();
+
         return;
     }
 
-    // Change player
+    // Check whether all nine boards are finished
 
-    boardData.turn =
-        boardData.turn === "circle" ? "cross" : "circle";
+    const allBoardsFinished = boards.every(board =>
+        board.winner !== null || board.isDraw
+    );
 
-    boardData.status.textContent =
-        boardData.turn === "circle"
-            ? "Circle's turn!"
-            : "Cross's turn!";
+    if (allBoardsFinished) {
 
-    updateOverallInfo();
+        gameOver = true;
+
+        infoDisplay.textContent =
+            "Ultimate Tic Tac Toe is a draw!";
+
+        updateBoardHighlights();
+
+        return;
+    }
+
+    // Switch players
+
+    currentPlayer =
+        currentPlayer === "circle" ? "cross" : "circle";
+
+    // The square played determines the next board
+
+    // If that board is already finished,
+    // the next player can choose any available board.
+
+    if (boards[squareIndex].winner !== null ||
+        boards[squareIndex].isDraw) {
+
+        activeBoard = null;
+
+    } else {
+
+        activeBoard = squareIndex;
+
+    }
+
+    updateBoardHighlights();
+    updateInfo();
 }
 
-// Check for a winner or draw
 
-function checkScore(boardData) {
+// CHECK SMALL BOARD FOR A WIN OR DRAW
+
+function checkSmallBoard(board) {
 
     for (const combo of winningCombos) {
 
         const circleWins = combo.every(index =>
-            boardData.squares[index]
+            board.squares[index]
                 .firstChild?.classList.contains("circle")
         );
 
         const crossWins = combo.every(index =>
-            boardData.squares[index]
+            board.squares[index]
                 .firstChild?.classList.contains("cross")
         );
 
-        if (circleWins || crossWins) {
+        if (circleWins) {
 
-            boardData.gameOver = true;
+            board.winner = "circle";
 
-            boardData.status.textContent = circleWins
-                ? "Circle wins! 🎉"
-                : "Cross wins! 🎉";
+            board.element.classList.add("won-circle");
 
-            updateOverallInfo();
+            return;
+        }
 
-            return true;
+        if (crossWins) {
+
+            board.winner = "cross";
+
+            board.element.classList.add("won-cross");
+
+            return;
         }
     }
 
     // Check for a draw
 
-    const allFilled = boardData.squares.every(square =>
+    const allFilled = board.squares.every(square =>
         square.innerHTML !== ""
     );
 
     if (allFilled) {
 
-        boardData.gameOver = true;
+        board.isDraw = true;
 
-        boardData.status.textContent = "It's a draw!";
+        board.element.classList.add("won-draw");
+    }
+}
 
-        updateOverallInfo();
 
-        return true;
+// CHECK THE GIANT BOARD FOR A WIN
+
+function checkUltimateWinner() {
+
+    for (const combo of winningCombos) {
+
+        const circleWins = combo.every(index =>
+            boards[index].winner === "circle"
+        );
+
+        const crossWins = combo.every(index =>
+            boards[index].winner === "cross"
+        );
+
+        if (circleWins || crossWins) {
+
+            return true;
+        }
     }
 
     return false;
 }
 
-// Update the overall game information
 
-function updateOverallInfo() {
+// HIGHLIGHT THE BOARD THAT MUST BE PLAYED IN
 
-    const finishedBoards = boards.filter(board =>
-        board.gameOver
-    ).length;
+function updateBoardHighlights() {
 
-    if (finishedBoards === 9) {
+    boards.forEach((board, index) => {
 
-        infoDisplay.textContent = "All nine games are finished! 🎉";
+        board.element.classList.remove("active-board");
+
+        if (gameOver) return;
+
+        const finished = board.winner !== null || board.isDraw;
+
+        if (finished) return;
+
+        if (activeBoard === null || activeBoard === index) {
+
+            board.element.classList.add("active-board");
+
+        }
+    });
+}
+
+
+// UPDATE THE GAME INFORMATION
+
+function updateInfo() {
+
+    const playerName =
+        currentPlayer === "circle" ? "Circle" : "Cross";
+
+    if (activeBoard === null) {
+
+        infoDisplay.textContent =
+            `${playerName}'s turn! Choose any available board.`;
 
     } else {
 
         infoDisplay.textContent =
-            `${finishedBoards} of 9 boards finished.`;
+            `${playerName}'s turn! Play in board ${activeBoard + 1}.`;
     }
 }
 
-// Restart all nine games
+
+// RESTART THE GAME
 
 function restartGame() {
 
@@ -184,10 +292,12 @@ function restartGame() {
 
 }
 
-// Restart button
+
+// RESTART BUTTON
 
 restartButton.addEventListener("click", restartGame);
 
-// Start the game
+
+// START GAME
 
 createBoard();
