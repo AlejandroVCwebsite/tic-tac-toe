@@ -123,3 +123,80 @@ function restartGame() {
 
     createBoard();
 }
+createBoard();
+
+function addGo(e) {
+    const goDisplay = document.createElement("div");
+
+    if (gameOver || e.currentTarget.innerHTML !== "") {
+        return;
+    }
+
+    goDisplay.classList.add(go);
+
+    e.currentTarget.append(goDisplay);
+
+    go = go === "circle" ? "cross" : "circle";
+
+    infoDisplay.textContent =
+        go === "circle" ? "Circle's turn!" : "Cross's turn!";
+
+    checkScore();
+}
+
+function checkScore() {
+    const allCuadrados= document.querySelectorAll(".cuadrado");
+
+    const winningCombos = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6]
+    ];
+
+    winningCombos.forEach(array => {
+        const circleWins = array.every(index =>
+            allCuadrados[index].firstChild?.classList.contains("circle")
+        );
+
+        const crossWins = array.every(index =>
+            allCuadrados[index].firstChild?.classList.contains("cross")
+        );
+
+        if (circleWins || crossWins) {
+            gameOver = true;
+
+            infoDisplay.textContent = circleWins
+                ? "Circle wins! 🎉"
+                : "Cross wins! 🎉";
+        }
+    });
+
+    if (!gameOver) {
+        const allFilled = [...allCuadrados].every(cuadrado =>
+            cuadrado.innerHTML !== ""
+        );
+
+        if (allFilled) {
+            gameOver = true;
+            infoDisplay.textContent = "It's a draw!";
+        }
+    }
+}
+
+restartButton.addEventListener("click", restartGame);
+
+function restartGame() {
+    startStem.fill("");
+
+    go = "circle";
+    gameOver = false;
+
+    infoDisplay.textContent = "Circle goes first!";
+
+    createBoard();
+}
