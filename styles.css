@@ -33,8 +33,29 @@ body {
   border: solid 2px black;
   box-sizing: border-box;
   display: flex;
+  ustify-content: center;
+  align-items: center;
 }
-
+.cuadrado {
+    width: 100px;
+    height: 100px;
+    background-color: white;
+    border: 2px solid black;
+    box-sizing: border-box;
+    display: flex;
+    font-size: 70px;
+    cursor: pointer;
+    ustify-content: center;
+    align-items: center;
+}
+.cuadrado {
+  width: 100px;
+  height: 100px;
+  background-color: white;
+  border: solid 2px black;
+  box-sizing: border-box;
+  display: flex;
+}
 .circle {
   height: 90px;
   width: 90px;
